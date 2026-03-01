@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAN Sales Backoffice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Leaflet for route GPS map -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Login screen -->
+    <main id="screen-login" class="screen">
+      <div class="login-card">
+        <div class="login-header">
+          <div class="login-logo">
+            <i data-lucide="truck" class="logo-icon"></i>
+            <h1>VAN Sales Backoffice</h1>
+            <p>Sign in to continue</p>
+          </div>
+        </div>
+        <form id="form-login" class="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-username">Username</label>
+            <input type="text" id="login-username" name="username" autocomplete="username" required placeholder="Enter username" />
+            <span class="field-error" id="login-username-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="Enter password" />
+            <span class="field-error" id="login-password-error"></span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">
+            <i data-lucide="log-in" class="btn-icon"></i>
+            Sign in
+          </button>
+        </form>
+        <p class="login-hint">Demo: admin / admin, manager / manager, viewer / viewer</p>
+      </div>
+    </main>
+
+    <!-- Main layout: sidebar + content -->
+    <div id="screen-main" class="screen hidden">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <i data-lucide="truck" class="sidebar-logo"></i>
+          <span>VAN Sales</span>
+        </div>
+        <nav class="sidebar-nav" id="sidebar-nav">
+          <a href="#dashboard" class="nav-item nav-item-top" data-route="dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+          </a>
+          <div class="nav-parent collapsed" data-parent-id="Execution">
+            <button type="button" class="nav-parent-toggle" aria-expanded="false">
+              <i data-lucide="radio"></i>
+              <span>Execution</span>
+              <i data-lucide="chevron-down" class="nav-chevron"></i>
+            </button>
+            <div class="nav-sub">
+              <a href="#execution" class="nav-item nav-sub-item" data-route="execution"><i data-lucide="radio"></i><span>Live execution</span></a>
+            </div>
+          </div>
+          <div class="nav-parent collapsed" data-parent-id="Planning">
+            <button type="button" class="nav-parent-toggle" aria-expanded="false">
+              <i data-lucide="map-pin"></i>
+              <span>Planning</span>
+              <i data-lucide="chevron-down" class="nav-chevron"></i>
+            </button>
+            <div class="nav-sub">
+              <a href="#territories" class="nav-item nav-sub-item" data-route="territories"><i data-lucide="map-pin"></i><span>Territories</span></a>
+              <a href="#routes" class="nav-item nav-sub-item" data-route="routes"><i data-lucide="route"></i><span>Routes</span></a>
+              <a href="#targets" class="nav-item nav-sub-item" data-route="targets"><i data-lucide="target"></i><span>Targets &amp; KPIs</span></a>
+            </div>
+          </div>
+          <div class="nav-parent collapsed" data-parent-id="CustomersSales">
+            <button type="button" class="nav-parent-toggle" aria-expanded="false">
+              <i data-lucide="users"></i>
+              <span>Customers &amp; Sales</span>
+              <i data-lucide="chevron-down" class="nav-chevron"></i>
+            </button>
+            <div class="nav-sub">
+              <a href="#customers" class="nav-item nav-sub-item" data-route="customers"><i data-lucide="users"></i><span>Customers</span></a>
+              <a href="#customers-approvals" class="nav-item nav-sub-item" data-route="customers-approvals"><i data-lucide="user-plus"></i><span>New account approval</span></a>
+              <a href="#visit-plans" class="nav-item nav-sub-item" data-route="visit-plans"><i data-lucide="calendar-check"></i><span>Visit plans</span></a>
+              <a href="#invoices" class="nav-item nav-sub-item" data-route="invoices"><i data-lucide="file-text"></i><span>Invoices</span></a>
+              <a href="#sales-orders" class="nav-item nav-sub-item" data-route="sales-orders"><i data-lucide="package"></i><span>Sales Orders</span></a>
+              <a href="#payments" class="nav-item nav-sub-item" data-route="payments"><i data-lucide="credit-card"></i><span>Payments</span></a>
+            </div>
+          </div>
+          <div class="nav-parent collapsed" data-parent-id="Finance">
+            <button type="button" class="nav-parent-toggle" aria-expanded="false">
+              <i data-lucide="wallet"></i>
+              <span>Finance</span>
+              <i data-lucide="chevron-down" class="nav-chevron"></i>
+            </button>
+            <div class="nav-sub">
+              <a href="#collections" class="nav-item nav-sub-item" data-route="collections"><i data-lucide="wallet"></i><span>Collections &amp; receivables</span></a>
+              <a href="#reconciliation" class="nav-item nav-sub-item" data-route="reconciliation"><i data-lucide="scale"></i><span>Reconciliation</span></a>
+              <a href="#cash-float" class="nav-item nav-sub-item" data-route="cash-float"><i data-lucide="banknote"></i><span>Cash &amp; float</span></a>
+            </div>
+          </div>
+          <div class="nav-parent collapsed" data-parent-id="ProductsStock">
+            <button type="button" class="nav-parent-toggle" aria-expanded="false">
+              <i data-lucide="box"></i>
+              <span>Products &amp; Stock</span>
+              <i data-lucide="chevron-down" class="nav-chevron"></i>
+            </button>
+            <div class="nav-sub">
+              <a href="#products" class="nav-item nav-sub-item" data-route="products"><i data-lucide="box"></i><span>Product catalog</span></a>
+              <a href="#pricing" class="nav-item nav-sub-item" data-route="pricing"><i data-lucide="tag"></i><span>Pricing</span></a>
+              <a href="#promotions" class="nav-item nav-sub-item" data-route="promotions"><i data-lucide="gift"></i><span>Promotions</span></a>
+              <a href="#inventory" class="nav-item nav-sub-item" data-route="inventory"><i data-lucide="warehouse"></i><span>Inventory</span></a>
+              <a href="#orders-to-load" class="nav-item nav-sub-item" data-route="orders-to-load"><i data-lucide="truck"></i><span>Orders to load (van)</span></a>
+              <a href="#transfers" class="nav-item nav-sub-item" data-route="transfers"><i data-lucide="arrow-left-right"></i><span>Transfers</span></a>
+            </div>
+          </div>
+          <div class="nav-parent collapsed" data-parent-id="Fleet">
+            <button type="button" class="nav-parent-toggle" aria-expanded="false">
+              <i data-lucide="truck"></i>
+              <span>Fleet &amp; Commissions</span>
+              <i data-lucide="chevron-down" class="nav-chevron"></i>
+            </button>
+            <div class="nav-sub">
+              <a href="#vans" class="nav-item nav-sub-item" data-route="vans"><i data-lucide="truck"></i><span>Vans</span></a>
+              <a href="#van-assignments" class="nav-item nav-sub-item" data-route="van-assignments"><i data-lucide="user-check"></i><span>Van assignments</span></a>
+              <a href="#commissions" class="nav-item nav-sub-item" data-route="commissions"><i data-lucide="dollar-sign"></i><span>Commissions</span></a>
+            </div>
+          </div>
+          <div class="nav-parent collapsed" data-parent-id="Control">
+            <button type="button" class="nav-parent-toggle" aria-expanded="false">
+              <i data-lucide="alert-circle"></i>
+              <span>Control</span>
+              <i data-lucide="chevron-down" class="nav-chevron"></i>
+            </button>
+            <div class="nav-sub">
+              <a href="#exceptions" class="nav-item nav-sub-item" data-route="exceptions"><i data-lucide="alert-circle"></i><span>Exceptions</span></a>
+              <a href="#audit" class="nav-item nav-sub-item" data-route="audit"><i data-lucide="clipboard-list"></i><span>Audit &amp; compliance</span></a>
+              <a href="#reports" class="nav-item nav-sub-item" data-route="reports"><i data-lucide="file-bar-chart"></i><span>Reports</span></a>
+              <a href="#eod-reports" class="nav-item nav-sub-item" data-route="eod-reports"><i data-lucide="bar-chart-2"></i><span>EOD Reports</span></a>
+            </div>
+          </div>
+          <div class="nav-parent collapsed" data-parent-id="Admin">
+            <button type="button" class="nav-parent-toggle" aria-expanded="false">
+              <i data-lucide="settings"></i>
+              <span>Admin</span>
+              <i data-lucide="chevron-down" class="nav-chevron"></i>
+            </button>
+            <div class="nav-sub">
+              <a href="#admin" class="nav-item nav-sub-item" data-route="admin"><i data-lucide="settings"></i><span>Settings &amp; users</span></a>
+            </div>
+          </div>
+        </nav>
+        <div class="sidebar-footer">
+          <span class="user-badge" id="current-user-name">Admin</span>
+          <a href="#logout" id="nav-logout" class="nav-item">
+            <i data-lucide="log-out"></i>
+            <span>Log out</span>
+          </a>
+        </div>
+      </aside>
+      <div class="main-content">
+        <header class="topbar">
+          <h2 id="page-title">Dashboard</h2>
+          <div class="topbar-actions"></div>
+        </header>
+        <div id="page-content" class="page-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="database.js"></script>
+  <script src="app.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>
